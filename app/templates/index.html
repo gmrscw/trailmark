@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Short links you can trace.</h1>
+<form method="post" action="/">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="long_url">Long URL</label>
+  <div class="row">
+    <input id="long_url" name="long_url" type="url" maxlength="2048" required autofocus
+           placeholder="https://example.com/a/very/long/link" value="{{ long_url or '' }}">
+    <button type="submit">Shorten</button>
+  </div>
+</form>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if short_url %}
+<section class="result">
+  <a id="short_url" href="{{ short_url }}" target="_blank" rel="noopener">{{ short_url }}</a>
+  <button type="button" id="copy">Copy</button>
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='app.js') }}"></script>{% endblock %}
