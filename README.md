@@ -1,10 +1,29 @@
 # Trailmark
 
-URL shortener with analytics. Flask + PostgreSQL.
+A URL shortener with an analytics dashboard, built with Flask, PostgreSQL and Redis. Redirects are served from a cache, and clicks are recorded in the background so tracking does not slow them down.
+
+## Screenshots
+
+*The analytics shown use generated sample data.*
+
+![Analytics dashboard](docs/screenshots/analytics.png)
+
+| Create a link | My links |
+|---|---|
+| ![Create a link](docs/screenshots/create-link.png) | ![My links](docs/screenshots/my-links.png) |
+
+## Features
+- Accounts, custom aliases, expiry, QR codes, disable and delete
+- Clicks over time, unique visitors, referrer, device, browser, country
+- Redis redirect cache, background click logging, sliding window rate limiting
 
 ## Run locally (Windows)
 
+Requires Python 3.12+ and Docker Desktop.
+
 ```
+git clone https://github.com/gmrscw/trailmark.git
+cd trailmark
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
@@ -14,16 +33,44 @@ flask --app run init-db
 python run.py
 ```
 
-Open http://127.0.0.1:5000. Set your own `SECRET_KEY` in `.env`. Docker Desktop must be running.
+Set your own `SECRET_KEY` in `.env`, then open http://127.0.0.1:5000.
 
-## Tests
+Sample analytics (after registering): `flask --app run seed-demo you@example.com`
+
+Tests: `python -m pytest`
+
+## Architecture
 
 ```
-python -m pytest
+GET /<code> -> Redis cache --hit--> 302
+                   |miss
+               PostgreSQL -> fill cache -> 302
+Click event -> in-memory queue -> writer thread -> PostgreSQL (batched)
 ```
 
 ## Design decisions
+- **Random 7-character Base62 codes:** not guessable in sequence; a unique constraint catches collisions.
+- **302, not 301:** browsers cache a 301, which would hide later clicks.
+- **Cache invalidation:** disable and delete remove the key; the TTL never outlives the link's expiry.
+- **Fail soft:** if Redis is down, redirects use the database and rate limiting allows requests.
+- **Privacy:** visitor IPs are not stored, only a keyed hash.
+- **Ownership:** another user's link returns 404.
 
-- **Random 7-character Base62 codes:** 62^7 is about 3.5 trillion, and codes cannot be guessed in sequence. A unique constraint catches collisions and the insert is retried.
-- **302 redirect:** a 301 is cached by browsers, which would hide later clicks.
-- **URL validation:** only `http` and `https`, and no links back to Trailmark itself.
+## Load test
+
+Run the server with `python serve.py`, then in a second terminal:
+
+```
+python scripts/load_test.py <code>
+```
+
+For the no-cache run, restart the server after `$env:CACHE_ENABLED="0"`.
+
+## Country lookup
+Local clicks come from 127.0.0.1, so the country is Unknown. For real traffic, set `GEOIP_DB`
+to a country `.mmdb` file (GeoLite2 or DB-IP Lite).
+
+## Limitations
+- The click queue lives in memory, so events are lost if the process is killed. A durable queue (Redis Streams) would fix this.
+- A redirect racing with "disable" could re-cache the link until the TTL ends.
+- No password reset or email verification.

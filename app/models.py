@@ -10,8 +10,6 @@ def utcnow():
 
 
 class User(db.Model):
-    """Used from Phase 2 (login)."""
-
     __tablename__ = "users"
 
     id = db.Column(db.Integer, primary_key=True)
@@ -31,18 +29,17 @@ class Link(db.Model):
     expires_at = db.Column(db.DateTime(timezone=True))
     created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow)
 
-    def is_expired(self):
-        if self.expires_at is None:
-            return False
+    def expiry_utc(self):
         expires = self.expires_at
-        if expires.tzinfo is None:  # SQLite (tests) drops the timezone
+        if expires is not None and expires.tzinfo is None:  # SQLite drops the timezone
             expires = expires.replace(tzinfo=timezone.utc)
-        return expires <= utcnow()
+        return expires
+
+    def is_expired(self):
+        return self.expires_at is not None and self.expiry_utc() <= utcnow()
 
 
 class Click(db.Model):
-    """Used from Phase 3 (analytics)."""
-
     __tablename__ = "clicks"
     __table_args__ = (db.Index("ix_clicks_link_time", "link_id", "clicked_at"),)
 

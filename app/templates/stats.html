@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Analytics</h1>
+<p class="long"><a href="{{ short_url_for(link) }}">{{ short_url_for(link) }}</a> → {{ link.long_url }}</p>
+<div class="totals">
+  <div class="card"><strong>{{ stats.total }}</strong>Total clicks</div>
+  <div class="card"><strong>{{ stats.unique }}</strong>Unique visitors</div>
+</div>
+<section class="card"><h2>Last 30 days (UTC)</h2><div class="chart"><canvas id="timeline"></canvas></div></section>
+<div class="grid">
+  {% for key, title in [("referrers", "Referrers"), ("devices", "Devices"), ("browsers", "Browsers"), ("countries", "Countries")] %}
+  <section class="card"><h2>{{ title }}</h2>
+    {% if stats.total %}<div class="chart"><canvas id="{{ key }}"></canvas></div>{% else %}<p>No clicks yet.</p>{% endif %}
+  </section>
+  {% endfor %}
+</div>
+<script type="application/json" id="stats-data">{{ stats|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='chart.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='stats.js') }}"></script>
+{% endblock %}

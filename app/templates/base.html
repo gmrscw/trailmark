@@ -8,9 +8,22 @@
 </head>
 <body>
   <main>
-    <a class="brand" href="/">Trailmark</a>
+    <nav>
+      <a class="brand" href="/">Trailmark</a>
+      {% if current_user %}
+        <span class="spacer"></span>
+        <a href="/">New link</a>
+        <a href="{{ url_for('main.links') }}">My links</a>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="plain">Log out</button>
+        </form>
+      {% endif %}
+    </nav>
+    {% for message in get_flashed_messages() %}<p class="notice">{{ message }}</p>{% endfor %}
     {% block content %}{% endblock %}
   </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

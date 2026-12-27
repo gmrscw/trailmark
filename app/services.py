@@ -1,14 +1,25 @@
+import re
 import secrets
 import string
+from datetime import timedelta
 from urllib.parse import urlsplit
 
 from sqlalchemy.exc import IntegrityError
 
-from .models import Link, db
+from .models import Link, db, utcnow
 
 ALPHABET = string.ascii_letters + string.digits  # Base62
 CODE_LENGTH = 7
 MAX_URL_LENGTH = 2048
+ALIAS = re.compile(r"^[A-Za-z0-9_-]{3,32}$")
+RESERVED = {"login", "logout", "register", "links", "static", "admin", "api"}
+EXPIRY_CHOICES = {
+    "never": ("Never", None),
+    "1h": ("1 hour", timedelta(hours=1)),
+    "1d": ("1 day", timedelta(days=1)),
+    "7d": ("7 days", timedelta(days=7)),
+    "30d": ("30 days", timedelta(days=30)),
+}
 
 
 def generate_code(length=CODE_LENGTH):
@@ -37,14 +48,27 @@ def validate_url(raw, base_url):
     return url, None
 
 
-def create_link(long_url, attempts=5):
-    """Insert with a random code; the unique constraint catches collisions."""
-    for _ in range(attempts):
-        link = Link(code=generate_code(), long_url=long_url)
+def validate_alias(alias):
+    """Return an error message, or None if the alias can be used."""
+    if not ALIAS.match(alias):
+        return "Alias must be 3 to 32 characters: letters, numbers, - or _"
+    if alias.lower() in RESERVED:
+        return "That alias is reserved."
+    return None
+
+
+def create_link(long_url, user_id=None, alias=None, expiry="never", attempts=5):
+    """Insert the link; the unique constraint catches collisions. None means alias taken."""
+    delta = EXPIRY_CHOICES[expiry][1]
+    for _ in range(1 if alias else attempts):
+        link = Link(code=alias or generate_code(), long_url=long_url, user_id=user_id,
+                    expires_at=utcnow() + delta if delta else None)
         db.session.add(link)
         try:
             db.session.commit()
             return link
         except IntegrityError:
             db.session.rollback()
+    if alias:
+        return None
     raise RuntimeError("Could not generate a unique short code.")

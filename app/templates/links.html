@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>My links</h1>
+{% for link, clicks in rows %}
+<article class="card">
+  <a class="short" href="{{ short_url_for(link) }}" target="_blank" rel="noopener">{{ short_url_for(link) }}</a>
+  <p class="long">{{ link.long_url }}</p>
+  <p class="meta">{{ clicks }} clicks ·
+    {% if not link.is_active %}Disabled{% elif link.is_expired() %}Expired{% else %}Active{% endif %}
+    {% if link.expires_at %}· expires {{ link.expiry_utc().strftime("%d %b %Y %H:%M") }} UTC{% endif %}</p>
+  <div class="row">
+    <button type="button" data-copy="{{ short_url_for(link) }}">Copy</button>
+    <a class="button" href="{{ url_for('main.stats', link_id=link.id) }}">Analytics</a>
+    <a class="button" href="{{ url_for('main.qr', link_id=link.id) }}" download="{{ link.code }}-qr.png">QR code</a>
+    <form method="post" action="{{ url_for('main.toggle', link_id=link.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button>{{ "Disable" if link.is_active else "Enable" }}</button>
+    </form>
+    <form method="post" action="{{ url_for('main.delete', link_id=link.id) }}" data-confirm="Delete this link and its analytics?">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="danger">Delete</button>
+    </form>
+  </div>
+</article>
+{% else %}
+<p>No links yet. <a href="/">Create your first one.</a></p>
+{% endfor %}
+{% endblock %}

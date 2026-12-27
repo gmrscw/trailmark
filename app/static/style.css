@@ -8,7 +8,7 @@ main { max-width:680px; margin:0 auto; padding:48px 20px; }
 h1 { font:700 clamp(1.8rem, 6vw, 2.8rem)/1.15 Georgia, serif; margin:48px 0 28px; }
 label { display:block; margin-bottom:6px; font-weight:600; }
 .row, .result { display:flex; gap:10px; flex-wrap:wrap; }
-input[type=url] { flex:1 1 260px; padding:12px; font:inherit; border:2px solid var(--moss);
+input[type=url] { padding:12px; font:inherit; border:2px solid var(--moss);
   border-radius:6px; background:#fff; }
 button { padding:12px 20px; font:inherit; font-weight:600; color:#fff; background:var(--moss);
   border:0; border-radius:6px; cursor:pointer; }
@@ -17,3 +17,22 @@ button:hover { background:var(--blaze); }
 .result { margin-top:28px; padding:18px; align-items:center; justify-content:space-between;
   border:2px dashed var(--blaze); border-radius:8px; }
 .result a { color:var(--moss); font-weight:700; overflow-wrap:anywhere; }
+nav { display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+nav .spacer { flex:1; }
+a { color:var(--moss); }
+.stack { display:flex; flex-direction:column; gap:8px; }
+.stack button { margin-top:10px; }
+input, select { width:100%; padding:12px; font:inherit; border:2px solid var(--moss); border-radius:6px; background:#fff; }
+button.plain { background:none; color:var(--moss); padding:0; text-decoration:underline; }
+button.plain:hover { background:none; color:var(--blaze); }
+button.danger { background:#a32a0c; }
+.button { padding:12px 20px; font-weight:600; color:#fff; background:var(--moss); border-radius:6px; text-decoration:none; }
+.card { background:#fbf9f3; border:1px solid #d8d1bd; border-radius:8px; padding:16px; margin-bottom:14px; min-width:0; }
+.short { font-weight:700; overflow-wrap:anywhere; }
+.long, .meta { overflow-wrap:anywhere; margin:6px 0 10px; }
+.notice { border-left:4px solid var(--blaze); padding:6px 12px; background:#fbf9f3; }
+.totals, .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; }
+.totals strong { display:block; font-size:2.2rem; }
+h2 { font-size:1.05rem; margin:0 0 10px; }
+.chart { position:relative; height:220px; }
+.result img { display:block; margin:0 auto; flex-basis:180px; object-fit:contain; }

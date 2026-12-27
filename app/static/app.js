@@ -1,12 +1,16 @@
-const copyButton = document.getElementById("copy");
-if (copyButton) {
-  copyButton.addEventListener("click", async () => {
-    const text = document.getElementById("short_url").textContent;
+document.querySelectorAll("[data-copy]").forEach((button) => {
+  button.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(text);
-      copyButton.textContent = "Copied";
+      await navigator.clipboard.writeText(button.dataset.copy);
+      button.textContent = "Copied";
     } catch {
-      copyButton.textContent = "Copy failed";
+      button.textContent = "Copy failed";
     }
   });
-}
+});
+
+document.querySelectorAll("form[data-confirm]").forEach((form) => {
+  form.addEventListener("submit", (event) => {
+    if (!window.confirm(form.dataset.confirm)) event.preventDefault();
+  });
+});
